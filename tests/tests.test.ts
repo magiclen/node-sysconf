@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { _SC_NPROCESSORS_ONLN, _SC_PAGE_SIZE, _SC_PAGESIZE, sysconf } from "../src/index.ts";
+import {
+    _SC_ARG_MAX,
+    _SC_NPROCESSORS_ONLN,
+    _SC_PAGE_SIZE,
+    _SC_PAGESIZE,
+    sysconf,
+} from "../src/index.ts";
 
 describe("Page Size", () => {
     it("should get the page size", () => {
@@ -18,8 +24,18 @@ describe("Processors", () => {
     });
 });
 
+describe("Argument Length", () => {
+    it("should get the maximum length of arguments", () => {
+        assert.ok(sysconf(_SC_ARG_MAX) > 0);
+    });
+});
+
 describe("Invalid Name", () => {
     it("should return -1", () => {
         assert.equal(sysconf(-1), -1);
+    });
+
+    it("should return -1 for a non-integer", () => {
+        assert.equal(sysconf(1.5), -1);
     });
 });

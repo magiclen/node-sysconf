@@ -2,11 +2,16 @@ use napi_derive::napi;
 
 /// Gets the value of a configurable system variable.
 ///
-/// Returns `-1` if `name` is invalid on this platform, the variable has no definite limit, or the option is not supported.
+/// Returns `-1` if `name` is not an integer, `name` is invalid on this platform, the variable has no definite limit, or the option is not supported.
 #[napi]
-pub fn sysconf(name: i32) -> i64 {
+pub fn sysconf(name: f64) -> i64 {
+    // A non-integer (including NaN) or out-of-range name would be truncated by the conversion, so treat it as an invalid name.
+    if name.fract() != 0.0 || !(f64::from(i32::MIN)..=f64::from(i32::MAX)).contains(&name) {
+        return -1;
+    }
+
     // `c_long` is `i32` on 32-bit targets, so `as` is used instead of `i64::from`.
-    unsafe { libc::sysconf(name) as i64 }
+    unsafe { libc::sysconf(name as i32) as i64 }
 }
 
 macro_rules! export_const {
@@ -31,6 +36,7 @@ export_const! {
     _SC_AIO_LISTIO_MAX,
     _SC_AIO_MAX,
     _SC_AIO_PRIO_DELTA_MAX,
+    _SC_ARG_MAX,
     _SC_ATEXIT_MAX,
     _SC_BC_BASE_MAX,
     _SC_BC_DIM_MAX,
@@ -85,11 +91,13 @@ export_const! {
     _SC_PRIORITY_SCHEDULING,
     _SC_RAW_SOCKETS,
     _SC_READER_WRITER_LOCKS,
+    _SC_REALTIME_SIGNALS,
     _SC_REGEXP,
     _SC_SAVED_IDS,
     _SC_SEMAPHORES,
     _SC_SHARED_MEMORY_OBJECTS,
     _SC_SHELL,
+    _SC_SPAWN,
     _SC_SPIN_LOCKS,
     _SC_SPORADIC_SERVER,
     _SC_SS_REPL_MAX,

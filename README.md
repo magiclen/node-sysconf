@@ -36,6 +36,8 @@ Like the C function, `sysconf` returns `-1` when
 - the variable has no definite limit, or
 - the option is not supported.
 
+A name that is not an integer is treated as an invalid name, so `sysconf(1.5)` also returns `-1`.
+
 Some constants are not defined by macOS, such as `_SC_AVPHYS_PAGES`, `_SC_THREAD_ROBUST_PRIO_INHERIT`, `_SC_THREAD_ROBUST_PRIO_PROTECT` and `_SC_V7_*`. They are still exported on macOS so the same imports work on every platform, but their value is `-1` and `sysconf` always returns `-1` for them.
 
 ## License
