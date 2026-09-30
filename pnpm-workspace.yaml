@@ -1,0 +1,4 @@
+allowBuilds:
+    esbuild: false
+minimumReleaseAgeExclude:
+    - knip@6.39.0

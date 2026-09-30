@@ -1,23 +1,24 @@
 use napi_derive::napi;
 
-#[allow(non_camel_case_types)]
-pub type number = libc::c_int;
-
-#[napi(ts_return_type = "number")]
-pub fn sysconf(value: u8) -> libc::c_long {
-    unsafe { libc::sysconf(value as libc::c_int) }
+/// Gets the value of a configurable system variable.
+///
+/// Returns `-1` if `name` is invalid on this platform, the variable has no definite limit, or the option is not supported.
+#[napi]
+pub fn sysconf(name: i32) -> i64 {
+    // `c_long` is `i32` on 32-bit targets, so `as` is used instead of `i64::from`.
+    unsafe { libc::sysconf(name) as i64 }
 }
 
 macro_rules! export_const {
     (@inner $name:ident) => {
         #[napi]
-        pub const $name: number = libc::$name;
+        pub const $name: i32 = libc::$name;
     };
     (@inner $name:ident, $value:expr) => {
         #[napi]
-        pub const $name: number = $value;
+        pub const $name: i32 = $value;
     };
-    ($($name:ident $(=> $value:expr)?),+ $(,)*) => {
+    ($($name:ident $(=> $value:expr)?),+ $(,)?) => {
         $(
             export_const!(@inner $name $(, $value)?);
         )+
@@ -145,7 +146,7 @@ export_const! {
     _SC_XOPEN_VERSION,
 }
 
-#[cfg(all(unix, not(target_os = "macos")))]
+#[cfg(target_os = "linux")]
 export_const! {
     _SC_THREAD_ROBUST_PRIO_INHERIT,
     _SC_THREAD_ROBUST_PRIO_PROTECT,
@@ -155,6 +156,7 @@ export_const! {
     _SC_V7_LPBIG_OFFBIG,
 }
 
+// macOS does not define these, so `-1` (an invalid name) is exported to keep the same exports on every platform.
 #[cfg(target_os = "macos")]
 export_const! {
     _SC_THREAD_ROBUST_PRIO_INHERIT => -1,
@@ -167,18 +169,18 @@ export_const! {
 
 // -----
 
-#[cfg(target_os = "linux")]
 export_const! {
     _SC_PHYS_PAGES,
-    _SC_AVPHYS_PAGES,
     _SC_NPROCESSORS_CONF,
     _SC_NPROCESSORS_ONLN,
 }
 
+#[cfg(target_os = "linux")]
+export_const! {
+    _SC_AVPHYS_PAGES,
+}
+
 #[cfg(target_os = "macos")]
 export_const! {
-    _SC_PHYS_PAGES => libc::_SC_PHYS_PAGES,
     _SC_AVPHYS_PAGES => -1,
-    _SC_NPROCESSORS_CONF => libc::_SC_NPROCESSORS_CONF,
-    _SC_NPROCESSORS_ONLN => libc::_SC_NPROCESSORS_ONLN,
 }
