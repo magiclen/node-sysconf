@@ -1,6 +1,6 @@
 {
     "name": "node-sysconf",
-    "version": "4.0.0",
+    "version": "5.0.0",
     "description": "Get configurable system variables.",
     "keywords": [
         "node.js",
